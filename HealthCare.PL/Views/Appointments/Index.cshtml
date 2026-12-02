@@ -1,0 +1,54 @@
+@model PaginatedList<Appointment>
+@{
+    ViewData["Title"] = "Appointments";
+}
+
+<a asp-action="Create" class="btn btn-outline-primary mt-3">Create New Appointment</a>
+
+@if (Model.Any())
+{
+    <div class="mt-3">
+        <h2>All Appointments</h2>
+    </div>
+    <table class="table table-striped table-hover mt-3">
+        <thead>
+            <td>Patient</td>
+            <td>Doctor</td>
+            <td>Appointment Date</td>
+            <td>Details</td>
+            <td>Edit</td>
+            <td>Delete</td>
+        </thead>
+        <tbody>
+            @foreach (var x in Model)
+            {
+                <tr>
+                <td>@x.Patient?.Name</td>
+                <td>@x.Doctor?.Name (@x.Doctor?.Specialization)</td>
+                <td>@x.AppointmentDate.ToString("yyyy-MM-dd HH:mm")</td>
+                    <partial name="_ButtonsPartial" Model="@x.Id"></partial>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <nav aria-label="Appointments Pages">
+        <ul class="pagination">
+            <li class="page-item @(Model.HasPreviousPage ? "" : "disabled")">
+                <a class="page-link" asp-action="Index" asp-route-pageIndex="@(Model.PageIndex - 1)">Previous</a>
+            </li>
+            <li class="page-item disabled">
+                <span class="page-link">Page @Model.PageIndex of @Model.TotalPages</span>
+            </li>
+            <li class="page-item @(Model.HasNextPage ? "" : "disabled")">
+                <a class="page-link" asp-action="Index" asp-route-pageIndex="@(Model.PageIndex + 1)">Next</a>
+            </li>
+        </ul>
+    </nav>
+}
+else
+{
+    <div class="alert alert-warning mt-5">
+        <h2>No Appointments</h2>
+    </div>
+}
